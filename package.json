@@ -1,0 +1,10 @@
+{
+  "name": "j-resources-dashboard",
+  "private": true,
+  "workspaces": ["web", "api", "packages/*"],
+  "scripts": {
+    "dev": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "start": "npm --workspace web run start"
+  }
+}

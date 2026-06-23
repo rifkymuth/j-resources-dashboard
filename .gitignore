@@ -1,0 +1,25 @@
+# dependencies
+**/node_modules/
+
+# next.js
+web/.next/
+web/out/
+web/build/
+
+# logs
+*.log
+npm-debug.log*
+
+# env files
+.env*
+!.env.example
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# typescript
+*.tsbuildinfo
+web/next-env.d.ts

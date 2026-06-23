@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup Dashboard GRM — PT J-Resources Bolaang Mongondow</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --ink:#1c2733; --muted:#6b7886;
+    --primary:#1f6f54; --primary2:#2e8b6b; --gold:#c9a227;
+    --blue:#2f6fb0; --teal:#179c8e; --amber:#e08a1e; --red:#c0473f; --gray:#9aa6b2;
+    --line:#e3e8ee; --shadow:0 1px 3px rgba(20,40,60,.10),0 1px 2px rgba(20,40,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,var(--primary),#155442);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px}
+  header .logo{width:36px;height:36px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;color:#3a2e00}
+  header h1{font-size:16px;margin:0;font-weight:700}
+  header p{margin:2px 0 0;font-size:11.5px;opacity:.85}
+  .wrap{display:flex;min-height:calc(100vh - 62px)}
+  nav{width:184px;background:#16312a;padding:10px 0;flex-shrink:0}
+  nav button{display:flex;gap:9px;align-items:center;width:100%;border:0;background:transparent;color:#c7d6cf;
+    padding:11px 16px;font-size:13px;cursor:pointer;text-align:left;border-left:3px solid transparent}
+  nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav button.active{background:rgba(201,162,39,.16);color:#fff;border-left-color:var(--gold);font-weight:600}
+  nav .ico{width:16px;text-align:center}
+  main{flex:1;padding:16px 20px;overflow:auto}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:5px 13px;font-size:12px;color:var(--muted);box-shadow:var(--shadow)}
+  .chip b{color:var(--ink)}
+  .page{display:none}
+  .page.show{display:block}
+  .ptitle{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--primary)}
+  .grid{display:grid;gap:12px}
+  .kpis{grid-template-columns:repeat(6,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px;box-shadow:var(--shadow)}
+  .kpi .lab{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+  .kpi .val{font-size:26px;font-weight:800;margin-top:4px;line-height:1}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:5px}
+  .kpi .val.good{color:var(--primary)} .kpi .val.warn{color:var(--amber)} .kpi .val.bad{color:var(--red)} .kpi .val.blue{color:var(--blue)}
+  .row{display:grid;gap:12px;margin-top:12px}
+  .r3{grid-template-columns:1fr 1fr 1fr}
+  .r2{grid-template-columns:1fr 1fr}
+  .r23{grid-template-columns:2fr 1fr}
+  .r32{grid-template-columns:1fr 2fr}
+  .chart-card h3{font-size:12.5px;margin:0 0 8px;color:var(--ink);font-weight:700}
+  .chart-card .hint{font-size:10.5px;color:var(--muted);font-weight:400}
+  .cwrap{position:relative;height:230px}
+  .cwrap.sm{height:190px}
+  .cwrap.lg{height:300px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.3px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600}
+  .pill.red{background:#fbe7e5;color:#a5332b}.pill.amber{background:#fcefd9;color:#9a5e10}.pill.blue{background:#e4eefa;color:#27568a}
+  .mapbox{position:relative;height:300px;background:linear-gradient(135deg,#dfeee9,#eaf3f0);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .bub{position:absolute;border-radius:50%;background:rgba(31,111,84,.55);border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;transform:translate(-50%,-50%);box-shadow:var(--shadow)}
+  .maplbl{position:absolute;font-size:10px;color:#3a4a44;transform:translate(-50%,14px);font-weight:600}
+  .note{background:#fff8e6;border:1px solid #f0e0a8;border-radius:8px;padding:9px 12px;font-size:11.5px;color:#6b5a16;margin-top:12px}
+  .footer{font-size:10.5px;color:var(--muted);margin-top:18px;text-align:center}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.r3,.r2,.r23,.r32{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">JR</div>
+  <div>
+    <h1>Dashboard Grievance Redress Mechanism (GRM)</h1>
+    <p>PT J-Resources Bolaang Mongondow · Sulawesi Utara · <span style="opacity:.8">Mockup tata letak — data dummy 2025</span></p>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="nav">
+    <button class="active" data-p="p1"><span class="ico">▣</span> KPI Eksekutif</button>
+    <button data-p="p2"><span class="ico">⥥</span> Funnel Proses</button>
+    <button data-p="p3"><span class="ico">⧖</span> Aging &amp; Risiko</button>
+    <button data-p="p4"><span class="ico">◉</span> Peta Spasial</button>
+    <button data-p="p5"><span class="ico">📈</span> Tren Waktu</button>
+  </nav>
+  <main>
+    <div class="filters">
+      <span class="chip">Periode: <b>2025 (Jan–Des)</b></span>
+      <span class="chip">Kecamatan: <b>Semua</b></span>
+      <span class="chip">Tipe Keluhan: <b>Semua</b></span>
+      <span class="chip">Site: <b>Semua</b></span>
+      <span class="chip" style="border-color:var(--gold);color:var(--gold)">↻ Slicer tersinkron antar halaman</span>
+    </div>
+
+    <!-- PAGE 1 -->
+    <section class="page show" id="p1">
+      <p class="ptitle">Ringkasan KPI untuk Manajemen</p>
+      <div class="grid kpis">
+        <div class="card kpi"><div class="lab">Total Kasus</div><div class="val">185</div><div class="sub">18 desa · 4 kecamatan</div></div>
+        <div class="card kpi"><div class="lab">% Penyelesaian</div><div class="val good">74,1%</div><div class="sub">137 kasus tuntas</div></div>
+        <div class="card kpi"><div class="lab">Kasus Terbuka</div><div class="val blue">32</div><div class="sub">17,3% dari total</div></div>
+        <div class="card kpi"><div class="lab">% Ketepatan Respon</div><div class="val warn">76,7%</div><div class="sub">115 dari 150 tepat waktu</div></div>
+        <div class="card kpi"><div class="lab">Rata² Hari Selesai</div><div class="val">18,7</div><div class="sub">hari sejak pengaduan</div></div>
+        <div class="card kpi"><div class="lab">% Pengadu Puas</div><div class="val good">84,0%</div><div class="sub">puas + sangat puas</div></div>
+      </div>
+      <div class="row r3">
+        <div class="card chart-card"><h3>Status Kasus <span class="hint">(per kelompok)</span></h3><div class="cwrap"><canvas id="c_donut"></canvas></div></div>
+        <div class="card chart-card"><h3>Keluhan per Jenis <span class="hint">(Top 8)</span></h3><div class="cwrap"><canvas id="c_tipe"></canvas></div></div>
+        <div class="card chart-card"><h3>Tren Keluhan Masuk <span class="hint">(per bulan)</span></h3><div class="cwrap"><canvas id="c_trend1"></canvas></div></div>
+      </div>
+      <div class="note">💡 Halaman ini untuk eksekutif: enam KPI utama + tiga visual ringkas. Semua kartu memakai measure dari tabel <b>_Measures</b>.</div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="page" id="p2">
+      <p class="ptitle">Funnel Proses — dari Penerimaan hingga Penutupan</p>
+      <div class="grid kpis" style="grid-template-columns:repeat(4,1fr)">
+        <div class="card kpi"><div class="lab">Total Kasus</div><div class="val">185</div></div>
+        <div class="card kpi"><div class="lab">Sudah Ditanggapi</div><div class="val blue">150</div><div class="sub">81,1%</div></div>
+        <div class="card kpi"><div class="lab">Kasus Tuntas</div><div class="val good">137</div><div class="sub">74,1%</div></div>
+        <div class="card kpi"><div class="lab">Total Aktivitas Update</div><div class="val">589</div><div class="sub">≈3,2 update/kasus</div></div>
+      </div>
+      <div class="row r23">
+        <div class="card chart-card"><h3>Funnel Status <span class="hint">(urut alur kerja)</span></h3><div class="cwrap lg"><canvas id="c_funnel"></canvas></div></div>
+        <div class="card chart-card"><h3>SLA Respon Pertama</h3><div class="cwrap lg"><canvas id="c_sla"></canvas></div></div>
+      </div>
+      <div class="note">💡 Funnel memakai <b>Dim_Status[Urutan]</b> sebagai urutan tahap. Karena tiap kasus hanya punya 1 status terkini, funnel ini menampilkan "di mana kasus berhenti", bukan akumulasi tahap.</div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="page" id="p3">
+      <p class="ptitle">Aging &amp; Risiko — Pemantauan Kasus Terbuka</p>
+      <div class="grid kpis" style="grid-template-columns:repeat(5,1fr)">
+        <div class="card kpi"><div class="lab">Kasus Terbuka</div><div class="val blue">32</div></div>
+        <div class="card kpi"><div class="lab">Rata² Umur Terbuka</div><div class="val warn">317</div><div class="sub">hari</div></div>
+        <div class="card kpi"><div class="lab">Terbuka &gt; 30 Hari</div><div class="val bad">32</div></div>
+        <div class="card kpi"><div class="lab">Terbuka &gt; 60 Hari</div><div class="val bad">32</div></div>
+        <div class="card kpi"><div class="lab">Risiko Tinggi</div><div class="val bad">54</div><div class="sub">8 masih terbuka</div></div>
+      </div>
+      <div class="row r2">
+        <div class="card chart-card"><h3>Kasus per Tingkat Risiko <span class="hint">(total vs terbuka)</span></h3><div class="cwrap"><canvas id="c_risk"></canvas></div></div>
+        <div class="card chart-card"><h3>Sebaran Umur Kasus Terbuka</h3><div class="cwrap"><canvas id="c_age"></canvas></div></div>
+      </div>
+      <div class="row" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="card chart-card"><h3>Daftar Kasus Terbuka Terlama <span class="hint">(perlu tindak lanjut)</span></h3>
+          <table>
+            <thead><tr><th>Nomor ID</th><th>Desa</th><th>Jenis</th><th>Status</th><th>Umur (hari)</th><th>Risiko</th></tr></thead>
+            <tbody>
+              <tr><td>GRV-BMN-250101…03a</td><td>Werdhi Agung</td><td>Ketenagakerjaan</td><td><span class="pill blue">DALAM_PROSES</span></td><td>520</td><td><span class="pill red">TINGGI</span></td></tr>
+              <tr><td>GRV-BMN-250109…4ce</td><td>Mopugad</td><td>Pencemaran</td><td><span class="pill blue">MEDIASI</span></td><td>498</td><td><span class="pill amber">SEDANG</span></td></tr>
+              <tr><td>GRV-BMN-250121…000</td><td>Inobonto</td><td>Pembebasan Lahan</td><td><span class="pill blue">DIEKSKALASI</span></td><td>470</td><td><span class="pill red">TINGGI</span></td></tr>
+              <tr><td>GRV-BMN-250203…b71</td><td>Lolak</td><td>Limbah</td><td><span class="pill blue">LITIGASI</span></td><td>451</td><td><span class="pill red">TINGGI</span></td></tr>
+              <tr><td>GRV-BMN-250218…9af</td><td>Baturapa</td><td>Konflik HWN-Manusia</td><td><span class="pill blue">DALAM_PROSES</span></td><td>433</td><td><span class="pill amber">SEDANG</span></td></tr>
+            </tbody>
+          </table>
+          <div class="hint" style="margin-top:6px">Tabel ilustratif — di Power BI memakai measure <b>Rata2 Umur Kasus Terbuka</b> &amp; filter <b>Dim_Status[is_Open]=TRUE</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="page" id="p4">
+      <p class="ptitle">Peta Spasial — Sebaran Keluhan per Wilayah</p>
+      <div class="row r23">
+        <div class="card chart-card"><h3>Peta Sebaran <span class="hint">(ukuran gelembung = jumlah kasus)</span></h3>
+          <div class="mapbox" id="map">
+            <div class="bub" style="left:24%;top:40%;width:74px;height:74px">52<div class="maplbl">Lolak</div></div>
+            <div class="bub" style="left:60%;top:30%;width:70px;height:70px">46<div class="maplbl">Dumoga</div></div>
+            <div class="bub" style="left:46%;top:62%;width:70px;height:70px">46<div class="maplbl">Lolayan</div></div>
+            <div class="bub" style="left:74%;top:58%;width:66px;height:66px">41<div class="maplbl">Bolaang</div></div>
+          </div>
+        </div>
+        <div class="card chart-card"><h3>Kasus per Kecamatan</h3><div class="cwrap lg"><canvas id="c_kec"></canvas></div></div>
+      </div>
+      <div class="row" style="grid-template-columns:1fr;margin-top:12px">
+        <div class="card chart-card"><h3>Kasus per Desa <span class="hint">(Top 10)</span></h3><div class="cwrap"><canvas id="c_desa"></canvas></div></div>
+      </div>
+      <div class="note">⚠️ Peta gelembung di atas ilustratif. Di Power BI, visual <b>Map/Azure Map</b> butuh kolom geografis: set <b>Desa</b>/<b>Kecamatan</b> sebagai Data Category = <i>Place/City</i>, atau tambahkan kolom <b>Latitude/Longitude</b> per desa untuk akurasi.</div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section class="page" id="p5">
+      <p class="ptitle">Tren Waktu &amp; Perbandingan Periode</p>
+      <div class="row r2">
+        <div class="card chart-card"><h3>Keluhan Masuk vs % Penyelesaian <span class="hint">(per bulan)</span></h3><div class="cwrap lg"><canvas id="c_trend2"></canvas></div></div>
+        <div class="card chart-card"><h3>Aktivitas Penanganan <span class="hint">(update per bulan)</span></h3><div class="cwrap lg"><canvas id="c_trend3"></canvas></div></div>
+      </div>
+      <div class="note">💡 Memakai relasi peran-ganda <b>Dim_Tanggal</b>: garis "Keluhan Masuk" lewat <b>Tgl_Wktu_Pngduan</b> (Registrasi), garis "Aktivitas" lewat <b>Tgl_Update</b> (UpdateLog).</div>
+    </section>
+
+    <div class="footer">Mockup tata letak Dashboard GRM · disusun oleh A+CSR Indonesia · angka dari model data dummy (185 kasus, 2025)</div>
+  </main>
+</div>
+
+<script>
+const C={primary:'#1f6f54',primary2:'#2e8b6b',gold:'#c9a227',blue:'#2f6fb0',teal:'#179c8e',amber:'#e08a1e',red:'#c0473f',gray:'#9aa6b2',ink:'#1c2733',muted:'#6b7886'};
+Chart.defaults.font.family='Segoe UI,Roboto,sans-serif';
+Chart.defaults.font.size=11;
+Chart.defaults.color=C.muted;
+const built={};
+const noLegend={plugins:{legend:{display:false}}};
+
+function build(id){
+ if(built[id])return; built[id]=true;
+ if(id==='p1'){
+  new Chart(c('c_donut'),{type:'doughnut',data:{labels:['Ditutup','Terbuka','Ditolak/Batal','Selesai'],
+   datasets:[{data:[128,32,16,9],backgroundColor:[C.teal,C.blue,C.red,C.primary],borderWidth:2,borderColor:'#fff'}]},
+   options:{cutout:'62%',plugins:{legend:{position:'right'}}}});
+  hbar('c_tipe',['Ketenagakerjaan','Pencemaran','Pembebasan Lahan','Keluhan Lain','Konflik HWN','Klaim Lokal','Klaim Adat','Limbah'],[31,20,13,12,11,11,11,10],C.primary);
+  line('c_trend1',MON,[11,12,6,13,13,23,24,25,18,15,15,10],'Keluhan',C.gold,true);
+ }
+ if(id==='p2'){
+  new Chart(c('c_funnel'),{type:'bar',data:{labels:['Diterima','Dalam Proses','Mediasi','Dieskalasi','Litigasi','Ditolak Pengadu','Selesai','Ditutup','Ditolak','Dibatalkan'],
+   datasets:[{data:[1,15,6,5,3,2,9,128,13,3],backgroundColor:[C.blue,C.blue,C.blue,C.blue,C.blue,C.blue,C.primary,C.teal,C.red,C.gray]}]},
+   options:{indexAxis:'y',...noLegend,scales:{x:{grid:{color:'#eef2f6'}}}}});
+  new Chart(c('c_sla'),{type:'doughnut',data:{labels:['Tepat Waktu','Terlambat','Belum Ditanggapi & Lewat Batas'],
+   datasets:[{data:[115,35,35],backgroundColor:[C.primary,C.amber,C.red],borderWidth:2,borderColor:'#fff'}]},
+   options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+ }
+ if(id==='p3'){
+  new Chart(c('c_risk'),{type:'bar',data:{labels:['Sedang','Tinggi','Rendah','(kosong)'],
+   datasets:[{label:'Total',data:[57,54,43,31],backgroundColor:C.gray},
+             {label:'Terbuka',data:[12,8,12,0],backgroundColor:C.red}]},
+   options:{plugins:{legend:{position:'top'}},scales:{y:{grid:{color:'#eef2f6'}}}}});
+  new Chart(c('c_age'),{type:'bar',data:{labels:['0–30 hari','31–60 hari','61–90 hari','>90 hari'],
+   datasets:[{data:[0,0,0,32],backgroundColor:[C.primary,C.amber,C.amber,C.red]}]},
+   options:{...noLegend,scales:{y:{grid:{color:'#eef2f6'}}}}});
+ }
+ if(id==='p4'){
+  hbar('c_kec',['Lolak','Dumoga','Lolayan','Bolaang'],[52,46,46,41],C.primary2,true);
+  hbar('c_desa',['Werdhi Agung','Mongkoinit','Mopugad','Inobonto','Baturapa','Mogoyunggung','Lolak','Solog','Bombanon','Tungoi'],[16,15,15,14,14,14,13,11,11,11],C.teal);
+ }
+ if(id==='p5'){
+  new Chart(c('c_trend2'),{data:{labels:MON,datasets:[
+    {type:'bar',label:'Keluhan Masuk',data:[11,12,6,13,13,23,24,25,18,15,15,10],backgroundColor:C.gold,yAxisID:'y',order:2},
+    {type:'line',label:'% Penyelesaian',data:[63.6,66.7,83.3,92.3,84.6,91.3,66.7,68,88.9,60,66.7,50],borderColor:C.primary,backgroundColor:C.primary,yAxisID:'y1',tension:.3,order:1}]},
+   options:{plugins:{legend:{position:'top'}},scales:{y:{position:'left',grid:{color:'#eef2f6'}},y1:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}}}}});
+  line('c_trend3',MON,[28,31,22,40,42,74,73,81,70,38,50,36],'Aktivitas Update',C.blue,false);
+ }
+}
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function c(id){return document.getElementById(id).getContext('2d')}
+function hbar(id,l,d,col,sorted){
+ new Chart(c(id),{type:'bar',data:{labels:l,datasets:[{data:d,backgroundColor:col,borderRadius:3}]},
+  options:{indexAxis:'y',...noLegend,scales:{x:{grid:{color:'#eef2f6'}}}}});
+}
+function line(id,l,d,lab,col,fill){
+ new Chart(c(id),{type:'line',data:{labels:l,datasets:[{label:lab,data:d,borderColor:col,backgroundColor:fill?'rgba(201,162,39,.15)':col,fill:fill,tension:.35,pointRadius:3,borderWidth:2}]},
+  options:{...noLegend,scales:{y:{grid:{color:'#eef2f6'}}}}});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+ const id=b.dataset.p; document.getElementById(id).classList.add('show'); build(id);
+}));
+build('p1');
+</script>
+</body>
+</html>

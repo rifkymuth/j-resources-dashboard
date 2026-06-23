@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+npm-debug.log*
+*.log
+.env*
+!.env.example
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+Dockerfile
+.dockerignore
+README.md
